@@ -18,6 +18,7 @@ features and the AI assistant are built in later phases.
 - Tailwind CSS 4
 - React Hook Form + Zod 4 (form validation)
 - Sonner (toast notifications), lucide-react (icons)
+- Motion (animations; respects the system "reduce motion" setting)
 
 ## Key Features (Phase 2)
 
@@ -34,6 +35,23 @@ features and the AI assistant are built in later phases.
 - Dashboard shell with a role-based sidebar, a server-verified access summary, and a profile page
   (edit profile, change/set password, sign out of all devices).
 - Custom 404, error and global-error pages, a loading screen, and skeleton/loading states.
+
+## Key Features (Phase 3)
+
+- **Home:** a three-slide animated hero (auto-play pauses on hover/focus and with reduced
+  motion), featured products and special offers loaded from the API, a category showcase,
+  Why Choose GreenBasket, How it works, partner stores and a call-to-action. Sections animate
+  into view; cards lift on hover.
+- **Shop (`/shop`):** search, category, price range, availability, on-sale and featured filters,
+  sorting and pagination. All state lives in the URL, so results can be shared and the back
+  button works. Includes a mobile filter drawer, active-filter chips, skeletons, and empty and
+  error states with retry.
+- **Product details (`/products/:id`):** sign-in required. Visitors are sent to the login page
+  and return to the same product afterwards. Shows an image gallery, price and savings, stock
+  status, store details and related products.
+- **Add to cart:** the button is the integration point for the cart phase. Guests are sent to
+  sign in; signed-in users currently see a "cart is coming soon" notice. No cart data is
+  stored yet.
 
 ## How the client talks to the API
 
@@ -69,7 +87,7 @@ npm run dev                  # http://localhost:3000 (the API must run on API_PR
 ## npm Packages
 
 `next`, `react`, `react-dom`, `react-hook-form`, `@hookform/resolvers`, `zod`, `sonner`,
-`lucide-react`, `tailwindcss`. Development: `typescript`, `eslint`, `eslint-config-next`, `prettier`.
+`lucide-react`, `motion`, `tailwindcss`. Development: `typescript`, `eslint`, `eslint-config-next`, `prettier`.
 
 ## Repository
 
