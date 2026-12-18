@@ -1,86 +1,75 @@
 # GreenBasket Client
 
-Frontend application for **GreenBasket – Smart Grocery Marketplace & Delivery System** (Assignment 10, Category 07).
+Frontend for **GreenBasket – Smart Grocery Marketplace & Delivery System** (Assignment 10, Category 07).
 
 ## Purpose
 
-This web app will provide the GreenBasket user experience, including:
+GreenBasket connects customers with local grocery stores: customers browse, order and track
+deliveries; store managers run their store; administrators oversee the platform.
 
-- Public grocery marketplace (home, shop, product details)
-- Customer, Store Manager, and Admin dashboards
-- Secure authentication (Custom JWT + Google OAuth)
-- Cart, checkout, COD/SSLCommerz payment flow
-- Gemini-powered grocery assistant
-
-> Phase 1 foundation only: Next.js + TypeScript + Tailwind setup, environment configuration, and project scaffolding.
+**Current status – Phase 2 (client foundation):** application layout, authentication (login,
+registration, Google sign-in, password reset), session handling, protected dashboard shell with
+role-based navigation, and profile management. The storefront, cart, checkout, dashboards' business
+features and the AI assistant are built in later phases.
 
 ## Tech Stack
 
-- Next.js (App Router)
-- React
-- TypeScript
-- Tailwind CSS
-- ESLint + Prettier
+- Next.js 16 (App Router), React 19, TypeScript (strict)
+- Tailwind CSS 4
+- React Hook Form + Zod 4 (form validation)
+- Sonner (toast notifications), lucide-react (icons)
 
-Planned (later phases): Shadcn UI, Motion, React Hook Form, Zod, Axios/TanStack Query.
+## Key Features (Phase 2)
+
+- Responsive navbar: Home, Shop, Login and Register before sign-in; Home, Shop, a role-based
+  Dashboard link and a profile dropdown with logout after sign-in. Plus a responsive footer
+  (including the current X logo).
+- Login (email, password, forgot password, Google) and registration (name, email, photo URL,
+  password, role: Normal User / Store Manager). Passwords need 6+ characters with upper- and
+  lowercase letters, with live feedback. Errors are shown as toasts and inline field messages.
+- Sessions use the API's `httpOnly` cookies. They are never readable from JavaScript, refresh
+  silently when the access token expires, and survive page reloads.
+- Protected `/dashboard` routes: `proxy.ts` redirects visitors without a session to
+  `/login?redirect=…`, and they return to the requested page after signing in.
+- Dashboard shell with a role-based sidebar, a server-verified access summary, and a profile page
+  (edit profile, change/set password, sign out of all devices).
+- Custom 404, error and global-error pages, a loading screen, and skeleton/loading states.
+
+## How the client talks to the API
+
+The browser calls the API on the client's own origin (`/api/v1/*`), and `next.config.ts` rewrites
+those requests to the Express server (`API_PROXY_TARGET`). Session cookies are therefore
+first-party, so they keep working where browsers block third-party cookies, and page reloads of
+private routes keep users signed in.
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js 20+
-- npm
-
-### Installation
-
 ```bash
 npm install
-```
-
-### Environment Variables
-
-Copy `.env.example` to `.env.local` and set values:
-
-```bash
-cp .env.example .env.local
-```
-
-See `.env.example` for variable names. **Never commit real secrets.**
-
-### Run in Development
-
-```bash
-npm run dev
-```
-
-### Build
-
-```bash
-npm run build
-```
-
-### Start Production Build
-
-```bash
-npm run start
+cp .env.example .env.local   # then adjust values
+npm run dev                  # http://localhost:3000 (the API must run on API_PROXY_TARGET)
 ```
 
 ## Scripts
 
-- `npm run dev` - Start Next.js dev server (Turbopack)
-- `npm run build` - Create production build
-- `npm run start` - Run production server
-- `npm run lint` - Run ESLint
-- `npm run typecheck` - Run TypeScript type checks
-- `npm run format` - Format with Prettier
-- `npm run format:check` - Check formatting
+- `npm run dev` – Start the Next.js dev server (Turbopack)
+- `npm run build` – Production build
+- `npm run start` – Run the production build
+- `npm run lint` – ESLint
+- `npm run typecheck` – TypeScript type checks
+- `npm run format` / `npm run format:check` – Prettier
 
 ## Environment Variables (names only)
 
-- `NEXT_PUBLIC_API_BASE_URL`
-- `NEXT_PUBLIC_APP_NAME`
-- `NEXT_PUBLIC_APP_URL`
-- `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
+- `NEXT_PUBLIC_API_BASE_URL` – API base path for the browser (default `/api/v1`)
+- `API_PROXY_TARGET` – API origin the `/api/v1` rewrite forwards to (server-side, build time)
+- `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` – public Google OAuth client ID (no secret on the client)
+
+## npm Packages
+
+`next`, `react`, `react-dom`, `react-hook-form`, `@hookform/resolvers`, `zod`, `sonner`,
+`lucide-react`, `tailwindcss`. Development: `typescript`, `eslint`, `eslint-config-next`, `prettier`.
 
 ## Repository
 
