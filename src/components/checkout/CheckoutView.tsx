@@ -8,11 +8,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { useApiQuery } from "@/hooks/useApiQuery";
 import { getErrorMessage } from "@/lib/api/client";
 import { formatMoney } from "@/lib/format";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCart } from "@/providers/CartProvider";
-import { orderService } from "@/services/commerce.service";
+import { orderService, paymentService } from "@/services/commerce.service";
 import type { PaymentMethod } from "@/types/commerce";
 
 const checkoutSchema = z.object({
@@ -24,7 +25,7 @@ const checkoutSchema = z.object({
     .max(20)
     .regex(/^[0-9+()\-\s]+$/, "Use digits, +, -, spaces or parentheses only"),
   address: z.string().trim().min(10, "Enter a complete delivery address").max(300),
-  paymentMethod: z.enum(["cod", "sslcommerz"]),
+  paymentMethod: z.enum(["cod", "sslcommerz", "stripe"]),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -34,6 +35,10 @@ export function CheckoutView() {
   const { user, status } = useAuth();
   const { cart, loading, error: cartError, refresh } = useCart();
   const [submitting, setSubmitting] = useState(false);
+  const optionsQuery = useApiQuery("payment-options", (signal) =>
+    paymentService.options({ signal }),
+  );
+  const options = optionsQuery.data?.data.methods;
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -49,6 +54,16 @@ export function CheckoutView() {
       paymentMethod: "cod",
     });
   }, [user, form]);
+
+  useEffect(() => {
+    const selected = form.getValues("paymentMethod");
+    if (selected === "stripe" && options?.stripe === false) {
+      form.setValue("paymentMethod", "cod");
+    }
+    if (selected === "sslcommerz" && options?.sslcommerz === false) {
+      form.setValue("paymentMethod", "cod");
+    }
+  }, [form, options?.sslcommerz, options?.stripe]);
 
   if (status === "loading" || (loading && !cart)) {
     return (
@@ -97,6 +112,7 @@ export function CheckoutView() {
 
   const summary = cart.summary;
   const onSubmit = form.handleSubmit(async (values) => {
+    if (submitting) return;
     if (summary.hasIssues) {
       toast.error("Please review your cart before checkout");
       return;
@@ -179,6 +195,7 @@ export function CheckoutView() {
               <input
                 type="radio"
                 value="cod"
+                disabled={submitting}
                 {...form.register("paymentMethod")}
                 className="mt-1"
               />
@@ -187,21 +204,57 @@ export function CheckoutView() {
                 <span className="block text-xs text-muted">Pay when your groceries arrive.</span>
               </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
-              <input
-                type="radio"
-                value="sslcommerz"
-                {...form.register("paymentMethod")}
-                className="mt-1"
-              />
-              <span>
-                <span className="block font-semibold">SSLCommerz</span>
-                <span className="block text-xs text-muted">
-                  Secure online payment (sandbox credentials required).
+            {options?.sslcommerz && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                <input
+                  type="radio"
+                  value="sslcommerz"
+                  disabled={submitting}
+                  {...form.register("paymentMethod")}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block font-semibold">SSLCommerz</span>
+                  <span className="block text-xs text-muted">Pay with the configured gateway.</span>
                 </span>
-              </span>
-            </label>
+              </label>
+            )}
+            {options?.stripe && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line p-4 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                <input
+                  type="radio"
+                  value="stripe"
+                  disabled={submitting}
+                  {...form.register("paymentMethod")}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block font-semibold">Stripe (Test Mode)</span>
+                  <span className="block text-xs text-muted">
+                    Secure test card checkout; no real payment is taken.
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
+          {optionsQuery.loading && (
+            <p className="mt-3 text-xs text-muted">Checking online payment options…</p>
+          )}
+          {optionsQuery.error && (
+            <p className="mt-3 text-xs text-amber-700">
+              Online payment availability could not be loaded. Cash on Delivery is still available.
+            </p>
+          )}
+          {options && !options.sslcommerz && !options.stripe && (
+            <p className="mt-3 text-xs text-muted">
+              Online payments are not configured right now. Cash on Delivery remains available.
+            </p>
+          )}
+          {form.formState.errors.paymentMethod && (
+            <p className="mt-3 text-xs text-red-600">
+              {form.formState.errors.paymentMethod.message}
+            </p>
+          )}
         </fieldset>
       </section>
 

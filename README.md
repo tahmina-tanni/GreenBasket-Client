@@ -53,6 +53,15 @@ features and the AI assistant are built in later phases.
   sign in; signed-in users currently see a "cart is coming soon" notice. No cart data is
   stored yet.
 
+## Checkout and payments
+
+Checkout offers Cash on Delivery plus whichever online gateways the API reports as configured via
+`GET /api/v1/payments/options`. SSLCommerz and Stripe Test Mode are hidden when their server-side
+credentials are missing. Stripe uses the server-created hosted Checkout Session URL; the client
+never handles card data or secret keys, and a browser redirect alone never marks an order paid.
+The payment result page polls the verified status until the signed webhook has been processed, and
+also handles cancellation, failure, and pending states.
+
 ## How the client talks to the API
 
 The browser calls the API on the client's own origin (`/api/v1/*`), and `next.config.ts` rewrites
@@ -83,6 +92,7 @@ npm run dev                  # http://localhost:3000 (the API must run on API_PR
 - `API_PROXY_TARGET` – API origin the `/api/v1` rewrite forwards to (server-side, build time)
 - `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` – public Google OAuth client ID (no secret on the client)
+- No Stripe variables: Stripe secret and webhook keys stay on the server only.
 
 ## npm Packages
 

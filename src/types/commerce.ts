@@ -57,7 +57,7 @@ export interface CartView {
   updatedAt: string;
 }
 
-export type PaymentMethod = "cod" | "sslcommerz";
+export type PaymentMethod = "cod" | "sslcommerz" | "stripe";
 
 export interface DeliveryInfo {
   customerName: string;
@@ -94,6 +94,9 @@ export type OrderStatus =
 
 export type PaymentStatus = "unpaid" | "paid" | "failed" | "cancelled" | "refunded";
 
+/** Set only when a payment arrived after the order was cancelled. */
+export type RefundStatus = "pending" | "refunded" | "manual_review";
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -124,10 +127,25 @@ export interface CheckoutResult {
     amount: number;
     status: PaymentStatus;
     orderNumber: string;
+    refundStatus?: RefundStatus | null;
   };
   checkout:
     | { method: "cod"; nextAction: "none" }
-    | { method: "sslcommerz"; nextAction: "redirect"; gatewayUrl: string };
+    | {
+        method: "sslcommerz" | "stripe";
+        nextAction: "redirect";
+        gatewayUrl: string;
+        sessionId?: string;
+        expiresAt?: string | null;
+      };
+}
+
+export interface PaymentOptionsResult {
+  methods: {
+    cod: boolean;
+    sslcommerz: boolean;
+    stripe: boolean;
+  };
 }
 
 export interface PaymentStatusResult {
@@ -138,6 +156,7 @@ export interface PaymentStatusResult {
     amount: number;
     orderNumber: string;
     failureReason: string | null;
+    refundStatus?: RefundStatus | null;
     paidAt: string | null;
   };
   order: {

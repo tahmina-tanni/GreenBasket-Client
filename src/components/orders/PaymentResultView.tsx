@@ -1,20 +1,31 @@
 ﻿"use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ButtonLink } from "@/components/ui/Button";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { formatDate, formatMoney } from "@/lib/format";
+import { getPaymentResultContent, isPaymentSettled } from "@/lib/paymentResult";
 import { paymentService } from "@/services/commerce.service";
 
 export function PaymentResultView() {
   const params = useSearchParams();
   const status = params.get("status");
   const tranId = params.get("tran_id");
-  const orderNumber = params.get("order");
   const query = useApiQuery(`payment:${tranId ?? "none"}`, (signal) =>
     paymentService.status(tranId || "", { signal }),
   );
+  const { retry } = query;
+  const result = query.data?.data;
+  const settled = result ? isPaymentSettled(result) : false;
+
+  // A success redirect is only a hint: keep polling until the signed webhook is processed.
+  useEffect(() => {
+    if (settled || !tranId || (status !== "success" && status !== "pending")) return;
+    const timer = window.setInterval(() => retry(), 3000);
+    return () => window.clearInterval(timer);
+  }, [retry, settled, status, tranId]);
 
   if (!tranId) {
     return (
@@ -41,11 +52,13 @@ export function PaymentResultView() {
     );
   }
 
-  if (query.error) {
+  if (query.error || !result) {
     return (
       <div className="rounded-3xl border border-red-200 bg-red-50 p-8 text-center">
         <h1 className="text-2xl font-semibold text-red-800">Unable to confirm payment</h1>
-        <p className="mt-2 text-sm text-red-700">{query.error}</p>
+        <p className="mt-2 text-sm text-red-700">
+          {query.error ?? "No payment data was returned."}
+        </p>
         <ButtonLink href="/orders" variant="outline" className="mt-5">
           Check My Orders
         </ButtonLink>
@@ -53,30 +66,18 @@ export function PaymentResultView() {
     );
   }
 
-  const result = query.data!.data;
-  const paid = result.payment.status === "paid" || result.order.paymentStatus === "paid";
-  const success = status === "success" && paid;
+  const { tone, heading, message } = getPaymentResultContent(status, result);
+  const paid = tone === "success";
 
   return (
     <div className="rounded-3xl border border-line bg-white p-8 text-center">
       <div
-        className={`mx-auto flex size-16 items-center justify-center rounded-full text-2xl font-bold ${success ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}
+        className={`mx-auto flex size-16 items-center justify-center rounded-full text-2xl font-bold ${paid ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}
       >
-        {success ? "✓" : "!"}
+        {paid ? "✓" : "!"}
       </div>
-      <h1 className="mt-5 text-2xl font-semibold">
-        {success
-          ? "Payment confirmed"
-          : status === "cancelled"
-            ? "Payment cancelled"
-            : "Payment not confirmed"}
-      </h1>
-      <p className="mt-2 text-muted">
-        {success
-          ? "Your payment was verified server-side and your cart was cleared."
-          : result.payment.failureReason ||
-            "No verified payment was recorded for this transaction."}
-      </p>
+      <h1 className="mt-5 text-2xl font-semibold">{heading}</h1>
+      <p className="mt-2 text-muted">{message}</p>
       <dl className="mx-auto mt-6 max-w-md space-y-2 rounded-2xl bg-brand-50 p-4 text-left text-sm">
         <div className="flex justify-between">
           <dt className="text-muted">Order</dt>
@@ -102,7 +103,7 @@ export function PaymentResultView() {
         )}
       </dl>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {orderNumber && <ButtonLink href="/orders">View My Orders</ButtonLink>}
+        <ButtonLink href="/orders">View My Orders</ButtonLink>
         <Link
           href="/shop"
           className="rounded-full border border-line px-5 py-2 text-sm font-semibold hover:bg-brand-50"

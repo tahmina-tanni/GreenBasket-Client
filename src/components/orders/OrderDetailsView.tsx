@@ -9,8 +9,15 @@ import { ProductImage } from "@/components/product/ProductImage";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { getErrorMessage } from "@/lib/api/client";
 import { formatDate, formatMoney } from "@/lib/format";
+import { refundMessage } from "@/lib/paymentResult";
 import { orderService } from "@/services/commerce.service";
-import type { OrderStatus } from "@/types/commerce";
+import type { OrderStatus, PaymentMethod } from "@/types/commerce";
+
+const paymentMethodLabel: Record<PaymentMethod, string> = {
+  cod: "Cash on Delivery",
+  sslcommerz: "SSLCommerz",
+  stripe: "Stripe (Test Mode)",
+};
 
 const statusLabel: Record<OrderStatus, string> = {
   pending: "Pending",
@@ -141,9 +148,12 @@ export function OrderDetailsView({ id }: { id: string }) {
           <p className="text-sm text-muted">{order.deliveryInfo.contactNumber}</p>
           <p className="mt-2 text-sm">{order.deliveryInfo.address}</p>
           <p className="mt-4 text-sm text-muted">
-            Payment method: {order.paymentMethod === "cod" ? "Cash on Delivery" : "SSLCommerz"}
+            Payment method: {paymentMethodLabel[order.paymentMethod]}
           </p>
           {payment && <p className="text-sm text-muted">Transaction: {payment.transactionId}</p>}
+          {payment?.refundStatus && (
+            <p className="mt-2 text-sm text-amber-800">{refundMessage[payment.refundStatus]}</p>
+          )}
         </section>
 
         <section className="rounded-3xl border border-line bg-white p-5 sm:p-7">

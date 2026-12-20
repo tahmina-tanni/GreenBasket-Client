@@ -4,7 +4,9 @@ import type {
   CheckoutInput,
   CheckoutResult,
   Order,
+  PaymentOptionsResult,
   PaymentStatusResult,
+  RefundStatus,
 } from "@/types/commerce";
 
 type Options = { signal?: AbortSignal };
@@ -36,10 +38,10 @@ export const orderService = {
     api.get<{ orders: Order[] }>(`/customer/orders?page=${page}&limit=${limit}`, { signal }),
 
   get: (id: string, { signal }: Options = {}) =>
-    api.get<{ order: Order; payment: { transactionId: string; status: string } | null }>(
-      `/customer/orders/${encodeURIComponent(id)}`,
-      { signal },
-    ),
+    api.get<{
+      order: Order;
+      payment: { transactionId: string; status: string; refundStatus?: RefundStatus | null } | null;
+    }>(`/customer/orders/${encodeURIComponent(id)}`, { signal }),
 
   cancel: (id: string, { signal }: Options = {}) =>
     api.post<{ order: Order }>(`/customer/orders/${encodeURIComponent(id)}/cancel`, undefined, {
@@ -48,6 +50,9 @@ export const orderService = {
 };
 
 export const paymentService = {
+  options: ({ signal }: Options = {}) =>
+    api.get<PaymentOptionsResult>("/payments/options", { signal }),
+
   status: (transactionId: string, { signal }: Options = {}) =>
     api.get<PaymentStatusResult>(`/customer/payments/${encodeURIComponent(transactionId)}`, {
       signal,
