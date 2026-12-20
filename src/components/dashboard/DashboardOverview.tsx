@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { useAuth } from "@/providers/AuthProvider";
 import { ROLE_LABELS } from "@/types/user";
 import { AccessSummary } from "./AccessSummary";
+import { CustomerOverview } from "./CustomerOverview";
 
 const formatDate = (iso?: string) =>
   iso ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(iso)) : "—";
@@ -13,6 +14,8 @@ const formatDate = (iso?: string) =>
 export function DashboardOverview() {
   const { user } = useAuth();
   if (!user) return null;
+
+  const customerOverview = user.role === "customer" ? <CustomerOverview /> : null;
 
   const details = [
     { Icon: Mail, label: "Email", value: user.email },
@@ -47,6 +50,8 @@ export function DashboardOverview() {
           </div>
         </div>
       </section>
+
+      {customerOverview}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section

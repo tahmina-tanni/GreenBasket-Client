@@ -25,5 +25,12 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Product details are for signed-in shoppers (assignment requirement).
-  matcher: ["/dashboard/:path*", "/products/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/products/:path*",
+    "/cart/:path*",
+    "/checkout/:path*",
+    "/orders/:path*",
+    "/payment/:path*",
+  ],
 };
