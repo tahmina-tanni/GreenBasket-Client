@@ -142,4 +142,5 @@ npm run dev                  # http://localhost:3000 (the API must run on API_PR
 
 ## Live Site
 
-- Live URL: _to be added after deployment_
+- Live site: https://greenbasket-client-delta.vercel.app
+- Live API: https://greenbasket-server-gamma.vercel.app
