@@ -92,6 +92,11 @@ those requests to the Express server (`API_PROXY_TARGET`). Session cookies are t
 first-party, so they keep working where browsers block third-party cookies, and page reloads of
 private routes keep users signed in.
 
+Because those requests reach the API from this app's servers, the API would see one address for
+every visitor. `src/proxy.ts` therefore passes the visitor's IP (as reported by Vercel) in a header
+signed with `VISITOR_IP_SECRET`; headers sent by browsers are removed first. The API trusts the IP
+only when the signature is valid and fresh, so rate limits stay per visitor and cannot be spoofed.
+
 ## Getting Started
 
 ```bash
@@ -114,6 +119,7 @@ npm run dev                  # http://localhost:3000 (the API must run on API_PR
 
 - `NEXT_PUBLIC_API_BASE_URL` – API base path for the browser (default `/api/v1`)
 - `API_PROXY_TARGET` – API origin the `/api/v1` rewrite forwards to (server-side, build time)
+- `VISITOR_IP_SECRET` – server-side only, the same value as on the API; signs each visitor's IP
 - `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` – public Google OAuth client ID (no secret on the client)
 - No Stripe variables: Stripe secret and webhook keys stay on the server only.
