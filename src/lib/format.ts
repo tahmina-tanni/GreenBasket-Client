@@ -12,10 +12,10 @@ const taka = new Intl.NumberFormat("en-BD", {
 export const formatPrice = (amount: number) => taka.format(amount);
 
 /** Detailed money format for cart and order summaries, e.g. "৳1,250.00". */
-export const formatMoney = (value: number): string =>
+export const formatMoney = (value: number, currency = "BDT"): string =>
   new Intl.NumberFormat("en-BD", {
     style: "currency",
-    currency: "BDT",
+    currency,
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,

@@ -81,6 +81,61 @@ export const FormField = forwardRef<HTMLInputElement, FieldProps>(function FormF
   );
 });
 
+interface SelectFieldProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  label: string;
+  error?: string;
+  hint?: string;
+}
+
+/** Labelled `<select>`; pass the `<option>` elements as children. */
+export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
+  { label, error, hint, id, children, ...props },
+  ref,
+) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
+  return (
+    <FieldShell id={fieldId} label={label} error={error} hint={hint}>
+      <select
+        ref={ref}
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+        className={inputClasses(Boolean(error), false)}
+        {...props}
+      >
+        {children}
+      </select>
+    </FieldShell>
+  );
+});
+
+interface TextAreaFieldProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string;
+  error?: string;
+  hint?: string;
+}
+
+export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
+  function TextAreaField({ label, error, hint, id, rows = 4, ...props }, ref) {
+    const autoId = useId();
+    const fieldId = id ?? autoId;
+    return (
+      <FieldShell id={fieldId} label={label} error={error} hint={hint}>
+        <textarea
+          ref={ref}
+          id={fieldId}
+          rows={rows}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+          className={cn(inputClasses(Boolean(error), false), "h-auto! py-3")}
+          {...props}
+        />
+      </FieldShell>
+    );
+  },
+);
+
 export const PasswordField = forwardRef<HTMLInputElement, Omit<FieldProps, "type">>(
   function PasswordField({ label, error, hint, icon, id, ...props }, ref) {
     const autoId = useId();

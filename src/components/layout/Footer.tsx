@@ -6,6 +6,7 @@ import { FacebookLogo, InstagramLogo, XLogo, YoutubeLogo } from "./SocialIcons";
 const EXPLORE = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
+  { href: "/assistant", label: "Grocery Assistant" },
 ];
 
 const ACCOUNT = [

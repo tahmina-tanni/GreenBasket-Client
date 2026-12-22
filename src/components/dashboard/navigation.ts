@@ -1,4 +1,17 @@
-import { LayoutDashboard, Package, ShoppingCart, UserRound, type LucideIcon } from "lucide-react";
+import {
+  FolderTree,
+  LayoutDashboard,
+  Package,
+  PackagePlus,
+  ReceiptText,
+  ShoppingBag,
+  ShoppingCart,
+  Sparkles,
+  Store,
+  UserCog,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import type { UserRole } from "@/types/user";
 
 export interface DashboardNavItem {
@@ -13,15 +26,31 @@ const PROFILE: DashboardNavItem = {
   label: "My Profile",
   Icon: UserRound,
 };
-const MY_CART: DashboardNavItem = { href: "/cart", label: "My Cart", Icon: ShoppingCart };
-const MY_ORDERS: DashboardNavItem = { href: "/orders", label: "My Orders", Icon: Package };
 
-/**
- * Sidebar entries per role. Only pages that exist are listed; each role's own sections
- * (manage store managers, my store, my cart, …) are added here as they are built.
- */
+/** Sidebar entries per role. Only pages that exist are listed. */
 export const DASHBOARD_NAV: Record<UserRole, DashboardNavItem[]> = {
-  admin: [OVERVIEW, PROFILE],
-  manager: [OVERVIEW, PROFILE],
-  customer: [OVERVIEW, MY_CART, MY_ORDERS, PROFILE],
+  admin: [
+    OVERVIEW,
+    { href: "/dashboard/stores", label: "Stores", Icon: Store },
+    { href: "/dashboard/managers", label: "Store Managers", Icon: UserCog },
+    { href: "/dashboard/categories", label: "Categories", Icon: FolderTree },
+    { href: "/dashboard/products", label: "Products", Icon: Package },
+    { href: "/dashboard/orders", label: "Orders", Icon: ShoppingBag },
+    { href: "/dashboard/transactions", label: "Transactions", Icon: ReceiptText },
+    PROFILE,
+  ],
+  manager: [
+    OVERVIEW,
+    { href: "/dashboard/my-store", label: "My Store", Icon: Store },
+    { href: "/dashboard/orders", label: "Orders", Icon: ShoppingBag },
+    { href: "/dashboard/products/new", label: "Add Product", Icon: PackagePlus },
+    PROFILE,
+  ],
+  customer: [
+    OVERVIEW,
+    { href: "/cart", label: "My Cart", Icon: ShoppingCart },
+    { href: "/orders", label: "My Orders", Icon: Package },
+    { href: "/assistant", label: "Grocery Assistant", Icon: Sparkles },
+    PROFILE,
+  ],
 };

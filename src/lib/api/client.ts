@@ -51,15 +51,18 @@ export const onSessionExpired = (listener: SessionListener) => {
   };
 };
 
-const send = (path: string, { method = "GET", body, signal }: RequestOptions) =>
-  fetch(`${appConfig.apiBaseUrl}${path}`, {
+const send = (path: string, { method = "GET", body, signal }: RequestOptions) => {
+  // For a file upload the browser sets the multipart Content-Type (with its boundary) itself.
+  const isForm = body instanceof FormData;
+  return fetch(`${appConfig.apiBaseUrl}${path}`, {
     method,
     signal,
     credentials: "include",
     cache: "no-store",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
+};
 
 const parseBody = async (response: Response): Promise<unknown> => {
   const text = await response.text();

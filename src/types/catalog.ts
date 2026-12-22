@@ -67,6 +67,19 @@ export interface Store {
   status: "active" | "inactive";
 }
 
+/** A product as its store's manager and administrators see it. */
+export interface ManagedProduct extends Product {
+  isActive: boolean;
+  lowStockThreshold: number;
+  /** False while the product, its store or its category is inactive. */
+  isVisible: boolean;
+}
+
+/** A store as administrators and its own manager see it. */
+export interface ManagedStore extends Store {
+  manager: { id: string; name: string; email: string } | null;
+}
+
 export const PRODUCT_SORTS = [
   { value: "newest", label: "Newest first" },
   { value: "price_asc", label: "Price: low to high" },

@@ -7,6 +7,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { ROLE_LABELS } from "@/types/user";
 import { AccessSummary } from "./AccessSummary";
 import { CustomerOverview } from "./CustomerOverview";
+import { AdminOverview, ManagerOverview } from "./SalesOverview";
 
 const formatDate = (iso?: string) =>
   iso ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(iso)) : "—";
@@ -15,7 +16,11 @@ export function DashboardOverview() {
   const { user } = useAuth();
   if (!user) return null;
 
-  const customerOverview = user.role === "customer" ? <CustomerOverview /> : null;
+  const overview = {
+    admin: <AdminOverview />,
+    manager: <ManagerOverview />,
+    customer: <CustomerOverview />,
+  }[user.role];
 
   const details = [
     { Icon: Mail, label: "Email", value: user.email },
@@ -51,7 +56,7 @@ export function DashboardOverview() {
         </div>
       </section>
 
-      {customerOverview}
+      {overview}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section

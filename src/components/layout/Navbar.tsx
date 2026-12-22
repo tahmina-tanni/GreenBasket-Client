@@ -19,6 +19,7 @@ interface NavItem {
 const PUBLIC_LINKS: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
+  { href: "/assistant", label: "Assistant" },
 ];
 
 const isActive = (pathname: string, href: string) =>
